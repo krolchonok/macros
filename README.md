@@ -59,16 +59,17 @@ End Sub
 ```
 Cve color string
 ```
+
+
 Sub HighlightSelectionByLastCell()
-    Dim rng As Range
-    Dim colStart As Long, colEnd As Long
-    Dim rowStart As Long, rowEnd As Long
     Dim tbl As Table
+    Dim rowStart As Long, colStart As Long
+    Dim rowEnd As Long, colEnd As Long
     Dim r As Long, c As Long
     Dim lastCellText As String
     Dim colorValue As Long
 
-    ' Проверяем, что выделено в таблице
+    ' Проверка, что выделение в таблице
     If Selection.Information(wdWithInTable) = False Then
         MsgBox "Пожалуйста, выделите диапазон ячеек таблицы.", vbExclamation
         Exit Sub
@@ -76,21 +77,22 @@ Sub HighlightSelectionByLastCell()
 
     Set tbl = Selection.Tables(1)
 
-    ' Определяем границы выделения
+    ' Границы выделения
     rowStart = Selection.Cells(1).RowIndex
     colStart = Selection.Cells(1).ColumnIndex
     rowEnd = Selection.Cells(Selection.Cells.Count).RowIndex
     colEnd = Selection.Cells(Selection.Cells.Count).ColumnIndex
 
-    ' Перебираем строки в выделении
+    ' Перебор строк внутри выделения
     For r = rowStart To rowEnd
-        
-        ' Берём последнюю ячейку в выделении по этой строке
-        lastCellText = tbl.Cell(r, colEnd).Range.Text
-        lastCellText = Left(lastCellText, Len(lastCellText) - 2) ' убираем служебные символы
+        ' Берём текст последней выделенной ячейки в строке
+        lastCellText = tbl.cell(r, colEnd).Range.Text
+        lastCellText = Replace(lastCellText, Chr(13), "") ' убираем символ конца абзаца
+        lastCellText = Replace(lastCellText, Chr(7), "")  ' убираем маркер конца ячейки
+        lastCellText = Trim(lastCellText)                 ' убираем пробелы
 
         ' Определяем цвет
-        colorValue = -1 ' без изменения
+        colorValue = -1
         If InStr(1, lastCellText, "Критический", vbTextCompare) > 0 Then
             colorValue = RGB(255, 153, 153) ' #FF9999
         ElseIf InStr(1, lastCellText, "Высокий", vbTextCompare) > 0 Then
@@ -99,12 +101,15 @@ Sub HighlightSelectionByLastCell()
             colorValue = RGB(255, 242, 204) ' #FFF2CC
         End If
 
-        ' Если цвет определён — красим только выделенные по ширине ячейки этой строки
+        ' Красим только выделенные по ширине ячейки
         If colorValue <> -1 Then
             For c = colStart To colEnd
-                tbl.Cell(r, c).Shading.BackgroundPatternColor = colorValue
+                tbl.cell(r, c).Shading.BackgroundPatternColor = colorValue
             Next c
         End If
     Next r
 End Sub
+
+
+
 ```
