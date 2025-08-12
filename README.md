@@ -59,8 +59,6 @@ End Sub
 ```
 Cve color string
 ```
-
-
 Sub HighlightSelectionByLastCell()
     Dim tbl As Table
     Dim rowStart As Long, colStart As Long
@@ -109,7 +107,32 @@ Sub HighlightSelectionByLastCell()
         End If
     Next r
 End Sub
-
-
-
+```
+Remove \n word sheet
+```
+Sub RemoveLineBreaksInSelectedCells()
+    Dim cell As Cell
+    Dim cellText As String
+    
+    ' Проверка, что выделение в таблице
+    If Selection.Information(wdWithInTable) = False Then
+        MsgBox "Пожалуйста, выделите ячейки в таблице.", vbExclamation
+        Exit Sub
+    End If
+    
+    ' Перебираем все выделенные ячейки
+    For Each cell In Selection.Cells
+        cellText = cell.Range.Text
+        
+        ' Убираем маркер конца ячейки, чтобы не повредить таблицу
+        cellText = Left(cellText, Len(cellText) - 2)
+        
+        ' Заменяем жёсткие переносы абзаца и мягкие переносы строк пробелами
+        cellText = Replace(cellText, Chr(13), " ")
+        cellText = Replace(cellText, Chr(11), " ")
+        
+        ' Записываем обратно текст в ячейку
+        cell.Range.Text = cellText
+    Next cell
+End Sub
 ```
